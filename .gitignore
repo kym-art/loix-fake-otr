@@ -1,0 +1,11 @@
+# Le projet n'a aucune dépendance : rien à installer.
+node_modules/
+
+# Dossiers locaux des outils de déploiement
+.netlify/
+.vercel/
+
+# Fichiers système et journaux
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,3 @@
+# Site statique publié tel quel depuis le dossier site/ : aucune étape de build.
+[build]
+  publish = "site"

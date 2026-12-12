@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Actualités — site de test fictif</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#1f2933;background:#f7f7f5;line-height:1.5}
+.fake-otr-banner{background:#b91c1c;color:#fff;padding:12px 20px}
+.fake-otr-banner a{color:#fff}
+main{max-width:960px;margin:0 auto;padding:20px}
+.otr-news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.otr-news-card,.otr-result,article.fake-otr-article{background:#fff;border:1px solid #d9dde3;border-radius:6px;padding:16px;margin-bottom:12px}
+.otr-meta{color:#6b7280;font-size:.9em;margin:0 0 8px}
+footer{text-align:center;color:#6b7280;padding:20px;font-size:.9em}
+</style>
+</head>
+<body>
+<header class="fake-otr-banner">
+<p><strong>Site de test fictif — sans lien avec l'administration fiscale</strong></p>
+<nav><a href="../">Accueil du site de test</a></nav>
+</header>
+<main>
+<h1>Actualités (site de test)</h1>
+
+<section>
+<h2>Dernières publications</h2>
+<!-- Structure lue par OtrActualitesScraper (dernieres_publications) :
+     div.otr-news-grid article.otr-news-card, titre .otr-news-body h3 > a, date .otr-news-body p.otr-meta (anglais). -->
+<div class="otr-news-grid">
+<!-- fake-otr:actualites:debut -->
+<article class="otr-news-card">
+<div class="otr-news-body">
+<p class="otr-meta">28 Nov 2026</p>
+<h3><a href="../articles/lancement-fictif-de-la-teledeclaration-simplifiee-pour-les/">Lancement fictif de la télédéclaration simplifiée pour les petites entreprises</a></h3>
+<p>Un nouveau formulaire simplifié de télédéclaration est mis à disposition des petites entreprises relevant du régime de la taxe professionnelle unique (mesure fictive).</p>
+</div>
+</article>
+<article class="otr-news-card">
+<div class="otr-news-body">
+<p class="otr-meta">5 Nov 2026</p>
+<h3><a href="../articles/nouvelle-echeance-fictive-de-depot-des-etats-financiers/">Nouvelle échéance fictive de dépôt des états financiers annuels</a></h3>
+<p>Les entreprises relevant du régime du réel normal doivent déposer leurs états financiers annuels au plus tard le 31 janvier 2027 (échéance fictive).</p>
+</div>
+</article>
+<article class="otr-news-card">
+<div class="otr-news-body">
+<p class="otr-meta">30 Oct 2026</p>
+<h3><a href="../articles/bilan-fictif-de-la-semaine-du-contribuable-2026/">Bilan fictif de la semaine du contribuable 2026</a></h3>
+<p>La semaine du contribuable (fictive) s&#39;est tenue du 26 au 30 octobre 2026 dans les centres des impôts de démonstration.</p>
+</div>
+</article>
+</div>
+</section>
+
+<section>
+<h2>Avis et communiqués</h2>
+<!-- Structure lue par OtrActualitesScraper (avis_communiques) :
+     div#communiques article.otr-result, titre h3 > a, date p.otr-meta (français). -->
+<div id="communiques">
+<!-- fake-otr:communiques:debut -->
+<article class="otr-result">
+<h3><a href="../articles/avis-fictif-report-de-la-date-limite-de-paiement-de-la-tva/">Avis fictif : report de la date limite de paiement de la TVA de novembre</a></h3>
+<p class="otr-meta">2 décembre 2026</p>
+<p>La date limite de déclaration et de paiement de la TVA due au titre du mois de novembre 2026 est reportée au 22 décembre 2026 (report fictif).</p>
+</article>
+<article class="otr-result">
+<h3><a href="../articles/communique-fictif-obligation-de-facturation-electronique/">Communiqué fictif : obligation de facturation électronique pour les entreprises au régime réel</a></h3>
+<p class="otr-meta">13 novembre 2026</p>
+<p>À compter du 1er mars 2027, les entreprises relevant du régime du réel sont tenues d&#39;émettre leurs factures au moyen d&#39;un dispositif de facturation électronique certifié (obligation fictive).</p>
+</article>
+<article class="otr-result">
+<h3><a href="../articles/communique-fictif-fermeture-exceptionnelle-des-guichets-le/">Communiqué fictif : fermeture exceptionnelle des guichets le 23 octobre</a></h3>
+<p class="otr-meta">20 octobre 2026</p>
+<p>Les guichets des centres des impôts de démonstration seront exceptionnellement fermés le vendredi 23 octobre 2026 pour une opération de maintenance (fictive).</p>
+</article>
+</div>
+</section>
+</main>
+<footer><p>Site de test — aucune donnée réelle. Ajout d'articles : <code>node add-article.mjs --help</code>.</p></footer>
+</body>
+</html>

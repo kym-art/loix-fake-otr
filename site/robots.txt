@@ -1,0 +1,3 @@
+# Site de test (contenu fictif) : ne pas indexer.
+User-agent: *
+Disallow: /
