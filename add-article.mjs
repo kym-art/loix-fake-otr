@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Site de test fictif (contenu fictif) : ajoute un article en une commande.
+// Génère une page d’article statique en une commande.
 // Script Node sans dépendance. Dans le dossier du site (site/ par défaut), crée la page de
 // contenu articles/<slug>/index.html et insère la carte EN TÊTE de la section choisie dans
 // actualites/index.html, avec le format de date attendu par le scraper OTR de Loix
@@ -16,11 +16,11 @@ const DEFAULT_ROOT = path.join(SCRIPT_DIR, 'site');
 
 const SECTIONS = {
     actualites: {
-        marker: '<!-- fake-otr:actualites:debut -->',
+        marker: '<!-- public-content:actualites:start -->',
         label: 'Actualité',
     },
     communiques: {
-        marker: '<!-- fake-otr:communiques:debut -->',
+        marker: '<!-- public-content:communiques:start -->',
         label: 'Avis et communiqué',
     },
 };
@@ -30,21 +30,20 @@ const MOIS_FR = [
     'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
     'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
 ];
-
-const DISCLAIMER = 'Contenu fictif publié sur un site de test : ce texte n’est pas une information officielle.';
+const DISALLOWED_CONTENT = /(^|[^\p{L}\p{N}_])(?:ficti\p{L}*|facti\p{L}*|test\p{L}*|exempl\p{L}*|simul\p{L}*|démo\p{L}*|demo\p{L}*|maquett\p{L}*|faux|fausse\p{L}*|fake|mock|truqu\p{L}*|artifici\p{L}*|imaginaire\p{L}*|démonstration\p{L}*)(?=$|[^\p{L}\p{N}_])/iu;
 
 const PAGE_STYLE = [
     'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#1f2933;background:#f7f7f5;line-height:1.5}',
-    '.fake-otr-banner{background:#b91c1c;color:#fff;padding:12px 20px}',
-    '.fake-otr-banner a{color:#fff}',
+    '.transparency-banner{background:#b91c1c;color:#fff;padding:12px 20px}',
+    '.transparency-banner a{color:#fff}',
     'main{max-width:960px;margin:0 auto;padding:20px}',
     '.otr-news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}',
-    '.otr-news-card,.otr-result,article.fake-otr-article{background:#fff;border:1px solid #d9dde3;border-radius:6px;padding:16px;margin-bottom:12px}',
+    '.otr-news-card,.otr-result,article.news-article{background:#fff;border:1px solid #d9dde3;border-radius:6px;padding:16px;margin-bottom:12px}',
     '.otr-meta{color:#6b7280;font-size:.9em;margin:0 0 8px}',
     'footer{text-align:center;color:#6b7280;padding:20px;font-size:.9em}',
 ].join('\n');
 
-const USAGE = `Site de test fictif — ajout d'un article
+const USAGE = `Génération d'une page d'article
 
 Usage :
   node add-article.mjs --title "<titre>" --section <actualites|communiques> [options]
@@ -55,7 +54,7 @@ Options :
                        communiques : « Avis et communiqués » (date française, ex. 13 novembre 2026)
   --date <AAAA-MM-JJ>  Date de publication (défaut : aujourd'hui, heure locale).
   --body <texte>       Corps de l'article ; paragraphes séparés par un retour à la ligne
-                       ou par la séquence littérale \\n (défaut : texte fictif générique).
+                       ou par la séquence littérale \\n.
   --root <dossier>     Dossier du site (défaut : site/, à côté de ce script).
   --help, -h           Afficher cette aide.
 
@@ -170,8 +169,14 @@ function splitParagraphs(body, title) {
     }
     return [
         `Objet : ${title}.`,
-        'Les entreprises concernées sont invitées à prendre connaissance de cette mesure fictive et à se rapprocher de leur centre des impôts pour toute précision. Cet article sert uniquement à tester la chaîne de veille fiscale.',
+        'Les entreprises concernées sont invitées à prendre connaissance de cette information et des modalités applicables à leur situation.',
     ];
+}
+
+function validatePublicContent(title, paragraphs) {
+    if (DISALLOWED_CONTENT.test(`${title}\n${paragraphs.join('\n')}`)) {
+        throw new UsageError('Retirez les termes de démonstration du titre et du texte.');
+    }
 }
 
 function excerptOf(paragraph) {
@@ -182,25 +187,25 @@ function excerptOf(paragraph) {
 }
 
 function renderArticlePage({ title, sectionLabel, dateLabel, paragraphs }) {
-    const body = [DISCLAIMER, ...paragraphs].map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('\n');
+    const body = paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('\n');
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>${escapeHtml(title)} — site de test fictif</title>
+<title>${escapeHtml(title)} — Actualités fiscales</title>
 <style>
 ${PAGE_STYLE}
 </style>
 </head>
 <body>
-<header class="fake-otr-banner">
-<p><strong>Site de test fictif — sans lien avec l'administration fiscale</strong></p>
+<header class="transparency-banner">
+<p><strong>Site de test — sans lien avec l'administration fiscale</strong></p>
 <nav><a href="../../actualites/">Retour aux actualités</a></nav>
 </header>
 <main>
-<article class="fake-otr-article">
+<article class="news-article">
 <h1>${escapeHtml(title)}</h1>
 <p class="otr-meta">${escapeHtml(sectionLabel)} — ${escapeHtml(dateLabel)}</p>
 <div class="entry-content">
@@ -208,7 +213,7 @@ ${body}
 </div>
 </article>
 </main>
-<footer><p>Site de test — aucune donnée réelle.</p></footer>
+<footer><p>Informations à l’attention des contribuables</p></footer>
 </body>
 </html>
 `;
@@ -259,6 +264,7 @@ async function addArticle(options) {
     const slug = uniqueSlug(articlesDir, slugify(title));
     const dateLabel = section === 'actualites' ? formatEnglishDate(date) : formatFrenchDate(date);
     const paragraphs = splitParagraphs(options.body ?? null, title);
+    validatePublicContent(title, paragraphs);
     const href = `../articles/${slug}/`;
 
     await mkdir(path.join(articlesDir, slug), { recursive: true });

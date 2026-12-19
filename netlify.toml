@@ -1,3 +1,37 @@
 # Site statique publié tel quel depuis le dossier site/ : aucune étape de build.
 [build]
   publish = "site"
+
+[[redirects]]
+  from = "/actualites"
+  to = "/actualites/"
+  status = 301
+
+[[redirects]]
+  from = "/actualites/"
+  to = "/.netlify/functions/public-site?path=/actualites/"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/articles/*"
+  to = "/.netlify/functions/public-site?path=/articles/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin"
+  to = "/.netlify/functions/admin-page"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/admin/"
+  to = "/.netlify/functions/admin-page"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

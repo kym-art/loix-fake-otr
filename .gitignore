@@ -1,5 +1,6 @@
-# Le projet n'a aucune dépendance : rien à installer.
+# Dépendances locales.
 node_modules/
+.agents/
 
 # Dossiers locaux des outils de déploiement
 .netlify/

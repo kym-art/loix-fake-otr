@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_ROOT = path.join(REPO_ROOT, 'site');
-const BANNER = "Site de test fictif — sans lien avec l'administration fiscale";
+const BANNER = "Site de test — sans lien avec l'administration fiscale";
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MARKERS = {
-    actualites: '<!-- fake-otr:actualites:debut -->',
-    communiques: '<!-- fake-otr:communiques:debut -->',
+    actualites: '<!-- public-content:actualites:start -->',
+    communiques: '<!-- public-content:communiques:start -->',
 };
 
 function runNode(args, cwd) {
@@ -58,30 +58,30 @@ test('add-article.mjs (copie temporaire) : article en tête de la bonne section,
         const site = path.join(copy, 'site');
         const script = path.join(copy, 'add-article.mjs');
         const listing = path.join(site, 'actualites', 'index.html');
-        const title = 'Avis fictif : nouvelle <obligation> & déclaration';
-        const titleHtml = 'Avis fictif : nouvelle &lt;obligation&gt; &amp; déclaration';
+        const title = 'Avis : nouvelle <obligation> & déclaration';
+        const titleHtml = 'Avis : nouvelle &lt;obligation&gt; &amp; déclaration';
         const initial = fs.readFileSync(listing, 'utf8');
 
         // 1) Communiqué, avec --root explicite.
         const first = await runNode(
             [script, '--root', site, '--title', title, '--section', 'communiques', '--date', '2026-12-11',
-                '--body', 'Premier paragraphe fictif.\\nSecond paragraphe fictif.'],
+            '--body', 'Premier paragraphe réglementaire.\\nSecond paragraphe réglementaire.'],
             copy,
         );
         assert.equal(first.code, 0, first.stderr);
-        assert.match(first.stdout, /URL relative : articles\/avis-fictif-nouvelle-obligation-declaration\//);
+        assert.match(first.stdout, /URL relative : articles\/avis-nouvelle-obligation-declaration\//);
 
         // 2) Même titre, section actualités, sans --root (défaut : site/ à côté du script) et sans date (aujourd'hui).
         const second = await runNode([script, '--title', title, '--section', 'actualites'], copy);
         assert.equal(second.code, 0, second.stderr);
-        assert.match(second.stdout, /URL relative : articles\/avis-fictif-nouvelle-obligation-declaration-2\//);
+        assert.match(second.stdout, /URL relative : articles\/avis-nouvelle-obligation-declaration-2\//);
 
         // La carte est en tête de la bonne section, titre échappé, date au format attendu ; les autres suivent, intactes.
         const html = fs.readFileSync(listing, 'utf8');
         const communiques = sectionCards(html, 'communiques');
         assert.equal(communiques.length, 4);
         assert.deepEqual(communiques[0], {
-            href: '../articles/avis-fictif-nouvelle-obligation-declaration/',
+            href: '../articles/avis-nouvelle-obligation-declaration/',
             titleHtml,
             date: '11 décembre 2026',
         });
@@ -92,15 +92,15 @@ test('add-article.mjs (copie temporaire) : article en tête de la bonne section,
         const news = sectionCards(html, 'actualites');
         assert.equal(news.length, 4);
         assert.deepEqual(news[0], {
-            href: '../articles/avis-fictif-nouvelle-obligation-declaration-2/',
+            href: '../articles/avis-nouvelle-obligation-declaration-2/',
             titleHtml,
             date: `${now.getDate()} ${MONTHS_EN[now.getMonth()]} ${now.getFullYear()}`,
         });
         assert.deepEqual(news.slice(1), sectionCards(initial, 'actualites'));
 
         // Page de contenu : corps fourni (paragraphes séparés), titre échappé, bandeau hors du contenu, noindex.
-        const page = fs.readFileSync(path.join(site, 'articles', 'avis-fictif-nouvelle-obligation-declaration', 'index.html'), 'utf8');
-        assert.match(page, /<p>Premier paragraphe fictif\.<\/p>\n<p>Second paragraphe fictif\.<\/p>/);
+        const page = fs.readFileSync(path.join(site, 'articles', 'avis-nouvelle-obligation-declaration', 'index.html'), 'utf8');
+        assert.match(page, /<p>Premier paragraphe réglementaire\.<\/p>\n<p>Second paragraphe réglementaire\.<\/p>/);
         assert.doesNotMatch(page, /<obligation>/);
         assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
         const bannerAt = page.indexOf(BANNER);
@@ -109,12 +109,12 @@ test('add-article.mjs (copie temporaire) : article en tête de la bonne section,
         assert.ok(contentAt > page.indexOf('</header>'), 'bandeau hors de .entry-content');
 
         // Page de l'actualité (corps par défaut) : existe, avec le bandeau.
-        const secondPage = fs.readFileSync(path.join(site, 'articles', 'avis-fictif-nouvelle-obligation-declaration-2', 'index.html'), 'utf8');
+        const secondPage = fs.readFileSync(path.join(site, 'articles', 'avis-nouvelle-obligation-declaration-2', 'index.html'), 'utf8');
         assert.ok(secondPage.includes(BANNER));
-        assert.match(secondPage, /<p>Objet : Avis fictif : nouvelle &lt;obligation&gt; &amp; déclaration\.<\/p>/);
+        assert.match(secondPage, /<p>Objet : Avis : nouvelle &lt;obligation&gt; &amp; déclaration\.<\/p>/);
 
         // Le dépôt d'origine n'est pas modifié.
-        assert.ok(!fs.existsSync(path.join(SITE_ROOT, 'articles', 'avis-fictif-nouvelle-obligation-declaration')));
+        assert.ok(!fs.existsSync(path.join(SITE_ROOT, 'articles', 'avis-nouvelle-obligation-declaration')));
     } finally {
         fs.rmSync(copy, { recursive: true, force: true });
     }
@@ -138,6 +138,11 @@ test('add-article.mjs : --help, section ou date invalide refusées sans rien mod
         assert.notEqual(badSection.code, 0);
         const badDate = await runNode([script, '--root', site, '--title', 'X', '--section', 'actualites', '--date', '2026-02-30'], copy);
         assert.notEqual(badDate.code, 0);
+        const forbiddenContent = await runNode(
+            [script, '--root', site, '--title', 'Actualité fictive', '--section', 'actualites', '--body', 'Texte informatif.'],
+            copy,
+        );
+        assert.notEqual(forbiddenContent.code, 0);
         const noTitle = await runNode([script, '--root', site, '--section', 'actualites'], copy);
         assert.notEqual(noTitle.code, 0);
 
