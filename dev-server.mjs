@@ -57,7 +57,7 @@ async function handleRequest(request, response) {
     } else if (pathname === '/.netlify/functions/admin-api') {
         const body = request.method === 'GET' || request.method === 'HEAD'
             ? undefined
-            : await readRequestBody(request, 25_001);
+            : await readRequestBody(request, 130_000);
         if (body === null) {
             result = new Response(JSON.stringify({ error: 'La requête dépasse la taille autorisée.' }), {
                 status: 413,

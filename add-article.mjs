@@ -30,7 +30,7 @@ const MOIS_FR = [
     'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
     'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
 ];
-const DISALLOWED_CONTENT = /(^|[^\p{L}\p{N}_])(?:ficti\p{L}*|facti\p{L}*|test\p{L}*|exempl\p{L}*|simul\p{L}*|démo\p{L}*|demo\p{L}*|maquett\p{L}*|faux|fausse\p{L}*|fake|mock|truqu\p{L}*|artifici\p{L}*|imaginaire\p{L}*|démonstration\p{L}*)(?=$|[^\p{L}\p{N}_])/iu;
+const DISALLOWED_CONTENT = /(^|[^\p{L}\p{N}_])(fictif|fictifs|fictive|fictives|fictivement|factices?|tests?|testée?s?|tester|exemples?|simulations?|simulée?s?|simuler|démos?|demos?|démonstrations?|maquettes?|fake|mock)(?=$|[^\p{L}\p{N}_])/iu;
 
 const PAGE_STYLE = [
     'body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;color:#1f2933;background:#f7f7f5;line-height:1.5}',

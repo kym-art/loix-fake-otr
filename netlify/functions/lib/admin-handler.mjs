@@ -8,7 +8,8 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_ATTEMPT_LIMIT = 5;
 const loginAttempts = new Map();
 const allowedSections = new Set(['actualites', 'communiques']);
-const forbiddenContent = /(^|[^\p{L}\p{N}_])(?:ficti\p{L}*|facti\p{L}*|test\p{L}*|exempl\p{L}*|simul\p{L}*|démo\p{L}*|demo\p{L}*|maquett\p{L}*|faux|fausse\p{L}*|fake|mock|truqu\p{L}*|artifici\p{L}*|imaginaire\p{L}*|démonstration\p{L}*)(?=$|[^\p{L}\p{N}_])/iu;
+const MAX_BODY_LENGTH = 130_000;
+const forbiddenContent = /(^|[^\p{L}\p{N}_])(fictif|fictifs|fictive|fictives|fictivement|factices?|tests?|testée?s?|tester|exemples?|simulations?|simulée?s?|simuler|démos?|demos?|démonstrations?|maquettes?|fake|mock)(?=$|[^\p{L}\p{N}_])/iu;
 
 class InputError extends Error {}
 
@@ -114,8 +115,9 @@ function validateArticle(input) {
     if (typeof input.text !== 'string') throw new InputError('Le texte est obligatoire.');
     const text = normalizeText(input.text);
     if (!text || text.length > 20_000) throw new InputError('Le texte doit contenir de 1 à 20 000 caractères.');
-    if (forbiddenContent.test(`${title}\n${text}`)) {
-        throw new InputError('Retirez les termes de démonstration du titre et du texte.');
+    const forbidden = forbiddenContent.exec(`${title}\n${text}`);
+    if (forbidden) {
+        throw new InputError(`Retirez le mot « ${forbidden[2]} » du titre ou du texte.`);
     }
     return { section: input.section, title, date: input.date, text };
 }
@@ -138,7 +140,7 @@ function slugify(title) {
 
 async function parsePayload(request) {
     const body = await request.text();
-    if (body.length > 25_000) throw new InputError('La requête dépasse la taille autorisée.');
+    if (body.length > MAX_BODY_LENGTH) throw new InputError('La requête dépasse la taille autorisée.');
     try {
         const payload = JSON.parse(body);
         if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {

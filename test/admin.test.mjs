@@ -200,3 +200,35 @@ test('invalid passwords are rejected and repeated attempts are rate limited', as
     }
     assert.equal((await wrongPassword()).status, 429);
 });
+
+test('realistic tax wording and long texts are accepted, placeholder wording is refused', async () => {
+    const store = createMemoryStore(seedArticles);
+    const { cookie } = await login(store, 'wording');
+    const create = (text) => handleAdminApi(request('create', {
+        payload: { section: 'actualites', title: 'Note aux contribuables', date: '2026-12-19', text },
+        cookie,
+    }), store, env, 'wording');
+
+    for (const text of [
+        'Toute fausse déclaration est passible de poursuites.',
+        'Le dépôt simultané des deux formulaires est admis.',
+        'Joindre un exemplaire signé du formulaire.',
+        'L’usage de faux documents est sanctionné.',
+        'Une attestation de régularité fiscale est délivrée.',
+        '"a"\n'.repeat(4_999),
+    ]) assert.equal((await create(text)).status, 201, text.slice(0, 60));
+
+    for (const word of ['fictif', 'fictives', 'factice', 'test', 'exemple', 'simulation', 'démo', 'maquette']) {
+        const response = await create(`Ceci est un contenu ${word}.`);
+        assert.equal(response.status, 400, word);
+        assert.match((await response.json()).error, new RegExp(word));
+    }
+});
+
+test('the deployed admin function answers 503 without configuration, even without Blobs', async (t) => {
+    const saved = { ...process.env };
+    t.after(() => { Object.assign(process.env, saved); });
+    for (const name of ['ADMIN_PASSWORD', 'SESSION_SECRET', 'NETLIFY_BLOBS_CONTEXT']) delete process.env[name];
+    const { default: adminApi } = await import('../netlify/functions/admin-api.mjs');
+    assert.equal((await adminApi(request('create'), {})).status, 503);
+});
