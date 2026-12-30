@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Génère une page d’article statique en une commande.
+// Génère une page d’article statique en une commande. Ne publie PAS sur le site en ligne, rendu
+// depuis Blobs (utiliser /admin) : réservé à un site statique séparé, désigné par --root.
 // Script Node sans dépendance. Dans le dossier du site (site/ par défaut), crée la page de
 // contenu articles/<slug>/index.html et insère la carte EN TÊTE de la section choisie dans
 // actualites/index.html, avec le format de date attendu par le scraper OTR de Loix
@@ -251,7 +252,14 @@ async function addArticle(options) {
     const date = parsePublicationDate(options.date);
     const root = path.resolve(options.root ?? DEFAULT_ROOT);
     const listingPath = path.join(root, 'actualites', 'index.html');
-    if (!existsSync(listingPath)) throw new UsageError(`Page introuvable : ${listingPath}`);
+    // Désactivé : la liste publique n'a plus de copie statique, elle est rendue depuis Blobs.
+    // if (!existsSync(listingPath)) throw new UsageError(`Page introuvable : ${listingPath}`);
+    if (!existsSync(listingPath)) {
+        throw new UsageError(
+            `Page introuvable : ${listingPath}\nLe site en ligne est rendu depuis Blobs : publiez depuis /admin. `
+            + 'Ce script ne sert plus qu’à un site statique séparé, désigné par --root.',
+        );
+    }
 
     const listing = await readFile(listingPath, 'utf8');
     const { marker, label } = SECTIONS[section];

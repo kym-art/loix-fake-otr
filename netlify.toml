@@ -2,13 +2,18 @@
 [build]
   publish = "site"
 
+# Désactivé : Netlify ignore le « / » final quand il compare une adresse à « from ». Cette règle
+# captait donc aussi /actualites/ et, sans « force », laissait passer la copie statique de la
+# liste avant la fonction (sans copie statique, elle redirigerait en boucle).
+# [[redirects]]
+#   from = "/actualites"
+#   to = "/actualites/"
+#   status = 301
+
+# Règle unique pour /actualites et /actualites/ : la liste vient toujours de la fonction (Blobs).
+# « force » : même si un fichier statique réapparaissait à cette adresse, il ne masquerait rien.
 [[redirects]]
   from = "/actualites"
-  to = "/actualites/"
-  status = 301
-
-[[redirects]]
-  from = "/actualites/"
   to = "/.netlify/functions/public-site?path=/actualites/"
   status = 200
   force = true

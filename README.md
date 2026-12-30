@@ -7,10 +7,9 @@ Site de veille non indexé, sans logo ni identité visuelle officielle. Un bande
 | Fichier | Rôle |
 | --- | --- |
 | `site/index.html` | Point d’entrée et lien vers les actualités. |
-| `site/actualites/index.html` | Version statique de référence et repères du générateur d’articles. En production, la fonction sert cette URL depuis le stockage. |
 | `site/articles/` | Pages statiques de référence. En production, les URL correspondantes sont réécrites vers la fonction de rendu. |
 | `site/robots.txt` | Interdit l’exploration avec `Disallow: /`. |
-| `add-article.mjs` | Générateur statique historique; `/admin` est la méthode principale pour publier en direct. |
+| `add-article.mjs` | Générateur historique pour un site statique séparé (`--root`); ne publie pas sur le site en ligne, dont la liste est rendue depuis Blobs. Utilisez `/admin`. |
 | `serve.mjs` | Serveur statique léger pour prévisualiser les fichiers HTML. |
 | `dev-server.mjs` | Serveur local avec stockage fichier, rendu public et routes d’administration. |
 | `netlify/functions/lib/seed-data.mjs` | Articles initiaux et identifiants des URL existantes. |
@@ -23,6 +22,7 @@ Site de veille non indexé, sans logo ni identité visuelle officielle. Un bande
 | `netlify/functions/admin-page.mjs` | Fonction Netlify de la page `/admin`. |
 | `netlify.toml` | Publication du dossier `site/`, réécritures, en-têtes anti-indexation. |
 | `test/` | Tests du générateur, du stockage, du rendu et de la sécurité. |
+| `test-support/` | Outils des tests : faux Blobs en mémoire, création par l’administration. |
 
 Les cartes gardent les sélecteurs `div.otr-news-grid article.otr-news-card` et `div#communiques article.otr-result`. Le scraper extrait le titre, la date et le lien; le texte de chaque page est dans `.entry-content`. Les articles des actualités utilisent une date anglaise (`16 Dec 2026`), les communiqués une date française (`18 décembre 2026`).
 

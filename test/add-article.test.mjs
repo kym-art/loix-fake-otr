@@ -7,6 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { createMemoryStore } from '../netlify/functions/lib/content-store.mjs';
+import { seedArticles } from '../netlify/functions/lib/seed-data.mjs';
+import { renderPublicPage } from '../netlify/functions/lib/site-renderer.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_ROOT = path.join(REPO_ROOT, 'site');
@@ -27,10 +30,20 @@ function runNode(args, cwd) {
 }
 
 // Copie temporaire : add-article.mjs à la racine et site/ à côté, comme dans le dépôt.
-function copyRepo() {
+// Le dépôt n'a plus de liste statique : la copie en reçoit une, rendue puis munie des repères du script.
+async function copyRepo({ withListing = true } = {}) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-test-fictif-'));
     fs.copyFileSync(path.join(REPO_ROOT, 'add-article.mjs'), path.join(dir, 'add-article.mjs'));
     fs.cpSync(SITE_ROOT, path.join(dir, 'site'), { recursive: true });
+    if (withListing) {
+        const response = await renderPublicPage('/actualites/', createMemoryStore(seedArticles));
+        const html = (await response.text())
+            .replace('<div class="otr-news-grid">', (tag) => `${tag}\n${MARKERS.actualites}`)
+            .replace('<div id="communiques">', (tag) => `${tag}\n${MARKERS.communiques}`);
+        fs.mkdirSync(path.join(dir, 'site', 'actualites'), { recursive: true });
+        fs.mkdirSync(path.join(dir, 'site', 'articles'), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'site', 'actualites', 'index.html'), html, 'utf8');
+    }
     return dir;
 }
 
@@ -53,7 +66,7 @@ function sectionCards(html, section) {
 }
 
 test('add-article.mjs (copie temporaire) : article en tête de la bonne section, date au bon format, slug unique', async () => {
-    const copy = copyRepo();
+    const copy = await copyRepo();
     try {
         const site = path.join(copy, 'site');
         const script = path.join(copy, 'add-article.mjs');
@@ -121,7 +134,7 @@ test('add-article.mjs (copie temporaire) : article en tête de la bonne section,
 });
 
 test('add-article.mjs : --help, section ou date invalide refusées sans rien modifier', async () => {
-    const copy = copyRepo();
+    const copy = await copyRepo();
     try {
         const site = path.join(copy, 'site');
         const script = path.join(copy, 'add-article.mjs');
@@ -148,6 +161,23 @@ test('add-article.mjs : --help, section ou date invalide refusées sans rien mod
 
         assert.equal(fs.readFileSync(listing, 'utf8'), before);
         assert.equal(fs.readdirSync(path.join(site, 'articles')).length, articlesBefore);
+    } finally {
+        fs.rmSync(copy, { recursive: true, force: true });
+    }
+});
+
+test('add-article.mjs : sans liste statique (état du dépôt), renvoie vers /admin et ne crée rien', async () => {
+    const copy = await copyRepo({ withListing: false });
+    try {
+        const files = () => fs.readdirSync(path.join(copy, 'site'), { recursive: true }).sort();
+        const before = files();
+        const result = await runNode(
+            [path.join(copy, 'add-article.mjs'), '--title', 'Note aux contribuables', '--section', 'actualites'],
+            copy,
+        );
+        assert.equal(result.code, 2);
+        assert.match(result.stderr, /\/admin/);
+        assert.deepEqual(files(), before);
     } finally {
         fs.rmSync(copy, { recursive: true, force: true });
     }
