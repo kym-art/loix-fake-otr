@@ -29,7 +29,7 @@ test('listing preserves scraper selectors, dates and safe transparency placement
     assert.match(html, /<p class="otr-meta">18 décembre 2026<\/p>/);
     assert.match(html, /Site de test — sans lien avec l'administration fiscale/);
     assert.equal(bannedWords.test(withoutTransparencyBanner(html)), false);
-    assert.match(html, /href="[^"]*%66ictif-/);
+    assert.doesNotMatch(html, /%66ictif-/i);
 });
 
 test('article rendering escapes content and creates one paragraph per blank-line block', async () => {

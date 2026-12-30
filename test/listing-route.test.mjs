@@ -54,7 +54,7 @@ test('aucun fichier statique ne masque une route rendue par une fonction', () =>
     const rules = readRedirects();
     for (const pathname of staticPagePaths()) {
         const rule = rules.find((candidate) => ruleMatches(candidate, pathname));
-        assert.ok(!rule || rule.force === true, `${pathname} masque la règle ${rule?.from}`);
+        assert.equal(rule, undefined, `${pathname} double la règle ${rule?.from}`);
     }
 });
 

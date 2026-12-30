@@ -8,6 +8,7 @@ import { createFileStore } from './netlify/functions/lib/content-store.mjs';
 import { handleAdminApi, handleAdminPage } from './netlify/functions/lib/admin-handler.mjs';
 import { renderPublicPage } from './netlify/functions/lib/site-renderer.mjs';
 import { seedArticles } from './netlify/functions/lib/seed-data.mjs';
+import { migrateSlugs } from './netlify/functions/lib/slug-migration.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const storePath = process.env.LOCAL_CONTENT_FILE
@@ -22,6 +23,7 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
 }
 
 await store.seed(seedArticles);
+await migrateSlugs(store);
 
 async function sendResponse(response, nodeResponse) {
     const headers = {};

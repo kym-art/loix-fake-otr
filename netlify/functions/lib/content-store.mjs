@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 
 function clone(value) {
     return structuredClone(value);
@@ -29,9 +30,11 @@ function createStore(adapter) {
         const result = writeQueue.then(async () => {
             for (let attempt = 0; attempt < 8; attempt += 1) {
                 const current = await readState();
+                const migrations = current.migrations ?? [];
                 const outcome = operation({
                     initialized: current.initialized,
                     articles: clone(current.articles),
+                    migrations: [...migrations],
                 });
                 if (!outcome.changed) return clone(outcome.result);
                 const next = {
@@ -39,6 +42,15 @@ function createStore(adapter) {
                     initialized: true,
                     articles: outcome.articles,
                 };
+                const nextMigrations = outcome.migrations ?? migrations;
+                if (nextMigrations.length) next.migrations = nextMigrations;
+                if (outcome.backupKey && adapter.backup) {
+                    await adapter.backup(outcome.backupKey, {
+                        version: 1,
+                        initialized: true,
+                        articles: current.articles,
+                    });
+                }
                 if (await adapter.write(next, current.revision)) return clone(outcome.result);
             }
             throw new Error('Le contenu a été modifié simultanément. Réessayez l’opération.');
@@ -54,6 +66,28 @@ function createStore(adapter) {
                     ? { changed: false, result: undefined }
                     : { changed: true, articles: clone(articles), result: undefined }
             ));
+        },
+
+        // Applique une migration une seule fois. Le drapeau (son nom, dans « migrations ») est écrit
+        // avec les articles dans la même écriture conditionnelle : l'un n'existe jamais sans l'autre,
+        // et une exécution simultanée qui perd la course relit l'état et constate le drapeau.
+        // « transform » reçoit les articles et renvoie { articles, changed, report }.
+        async migrate(name, transform) {
+            const report = await mutate(({ articles, migrations }) => {
+                if (migrations.includes(name)) return { changed: false, result: null };
+                const outcome = transform(articles);
+                return {
+                    changed: true,
+                    articles: outcome.articles,
+                    migrations: [...migrations, name],
+                    backupKey: outcome.changed ? `sauvegarde-${name}` : null,
+                    result: outcome.report,
+                };
+            });
+            if (report && !(await readState()).migrations?.includes(name)) {
+                throw new Error(`La migration ${name} n’a pas été retrouvée à la relecture.`);
+            }
+            return report;
         },
 
         async listArticles(section) {
@@ -184,6 +218,14 @@ export function createBlobStoreAdapter(blobStore) {
             const conditions = revision ? { onlyIfMatch: revision } : { onlyIfNew: true };
             const result = await blobStore.setJSON('articles', state, conditions);
             return result.modified;
+        },
+        // Copie de l'état d'avant migration, relue avant tout remplacement des articles.
+        async backup(key, state) {
+            await blobStore.setJSON(key, state);
+            const saved = await blobStore.getWithMetadata(key, { type: 'json', consistency: 'strong' });
+            if (!isDeepStrictEqual(saved?.data, state)) {
+                throw new Error('La sauvegarde d’avant migration est illisible : migration annulée.');
+            }
         },
     });
 }

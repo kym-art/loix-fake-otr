@@ -7,12 +7,12 @@ Site de veille non indexé, sans logo ni identité visuelle officielle. Un bande
 | Fichier | Rôle |
 | --- | --- |
 | `site/index.html` | Point d’entrée et lien vers les actualités. |
-| `site/articles/` | Pages statiques de référence. En production, les URL correspondantes sont réécrites vers la fonction de rendu. |
 | `site/robots.txt` | Interdit l’exploration avec `Disallow: /`. |
 | `add-article.mjs` | Générateur historique pour un site statique séparé (`--root`); ne publie pas sur le site en ligne, dont la liste est rendue depuis Blobs. Utilisez `/admin`. |
 | `serve.mjs` | Serveur statique léger pour prévisualiser les fichiers HTML. |
 | `dev-server.mjs` | Serveur local avec stockage fichier, rendu public et routes d’administration. |
-| `netlify/functions/lib/seed-data.mjs` | Articles initiaux et identifiants des URL existantes. |
+| `netlify/functions/lib/seed-data.mjs` | Articles initiaux. |
+| `netlify/functions/lib/slug-migration.mjs` | Migration unique des 6 anciennes adresses vers des adresses propres, exécutée au premier accès. |
 | `netlify/functions/lib/content-store.mjs` | Interface de stockage et adaptateurs mémoire, fichier et Blobs. |
 | `netlify/functions/lib/site-renderer.mjs` | Génération des pages d’actualités et d’articles. |
 | `netlify/functions/lib/admin-handler.mjs` | Authentification, validation et routes d’administration. |
@@ -58,7 +58,7 @@ npm test
 3. Enregistrez les variables puis déclenchez le déploiement Netlify. Après chaque push ultérieur sur GitHub, Netlify redéploie le site.
 4. Ouvrez `https://<votre-site>/admin` et connectez-vous avec la valeur configurée pour `ADMIN_PASSWORD`.
 
-Netlify Blobs stocke les articles publiés. Le premier accès initialise le contenu; les démarrages suivants ne recréent pas les articles supprimés. Les pages sont servies sans cache, portent `noindex, nofollow` et les chemins publics conservent leurs URL.
+Netlify Blobs stocke les articles publiés. Le premier accès initialise le contenu; les démarrages suivants ne recréent pas les articles supprimés. Les pages sont servies sans cache, portent `noindex, nofollow`. Les adresses ne contiennent aucun mot interdit; les 6 anciennes répondent 404, sans redirection. La migration garde une copie de l’état précédent sous la clé Blobs `sauvegarde-adresses-propres-v4-3-1`, jamais publiée.
 
 ## Administration
 

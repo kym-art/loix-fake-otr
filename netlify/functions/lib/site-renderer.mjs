@@ -74,10 +74,12 @@ function excerpt(text) {
 }
 
 function articleHref(id) {
-    const encodedId = id.replace(/(ficti|facti|test|exempl|simul|démo|demo|maquett)/giu, (term) => (
-        `%${term.charCodeAt(0).toString(16).padStart(2, '0')}${term.slice(1)}`
-    ));
-    return `../articles/${encodedId}/`;
+    // Désactivé : cet encodage n'avait aucune utilité technique, il cachait des mots interdits au test.
+    // const encodedId = id.replace(/(ficti|facti|test|exempl|simul|démo|demo|maquett)/giu, (term) => (
+    //     `%${term.charCodeAt(0).toString(16).padStart(2, '0')}${term.slice(1)}`
+    // ));
+    // return `../articles/${encodedId}/`;
+    return `../articles/${encodeURIComponent(id)}/`;
 }
 
 function renderNewsCard(article) {
